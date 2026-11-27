@@ -1,0 +1,66 @@
+@model CourseDetailsViewModel
+@{
+    var c = Model.Course;
+    ViewData["Title"] = c.Code;
+    ViewData["Section"] = "courses";
+}
+
+<p class="crumbs"><a href="/courses">Courses</a></p>
+<div class="pagehead">
+    <div>
+        <h1>@c.Code: @c.Title</h1>
+        <p class="lead">@c.Term, taught by @(c.InstructorName ?? "nobody yet")</p>
+    </div>
+    <a class="button" href="/groups/new?courseId=@c.Id">Start a group in @c.Code</a>
+</div>
+
+@if (Model.CanEdit)
+{
+    <div class="sheet" style="max-width:720px">
+        <form method="post" action="/courses/@c.Id/instructor" asp-antiforgery="true" class="actions" style="align-items:end">
+            <div class="field" style="min-width:260px">
+                <label for="instructorId">Instructor</label>
+                <select id="instructorId" name="instructorId">
+                    <option value="">Not set</option>
+                    @foreach (var i in Model.Instructors)
+                    {
+                        <option value="@i.Id" selected="@(i.Id == c.InstructorId)">@i.FullName</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="button quiet">Change instructor</button>
+        </form>
+        <div class="actions" style="margin-top:18px">
+            <a href="/courses/@c.Id/edit">Edit course</a>
+            <partial name="_Confirm" model="@(($"/courses/{c.Id}/delete", "Delete course", c.GroupCount > 0 ? $"{c.Code} still has {c.GroupCount} group(s), so the API will refuse. Delete those groups first." : $"Delete {c.Code}? This can't be undone.", (Dictionary<string, string>?)null))" />
+        </div>
+    </div>
+}
+
+<section class="section" aria-labelledby="g-h">
+    <h2 id="g-h">Your groups in this course</h2>
+    @if (Model.MyGroups.Count == 0)
+    {
+        <p style="color:var(--pencil)">You are not in a group for @c.Code. Start one and invite your teammates.</p>
+    }
+    else
+    {
+        <ul class="roster">
+            @foreach (var g in Model.MyGroups)
+            {
+                <li>
+                    <div>
+                        <h2><a href="/groups/@g.Id">@g.Name</a></h2>
+                        <ul class="people">
+                            @foreach (var m in g.Members)
+                            {
+                                <li class="@(m.UserId == g.OwnerId ? "owner" : "")">@m.FullName</li>
+                            }
+                        </ul>
+                    </div>
+                    <span>@g.AssignmentCount @(g.AssignmentCount == 1 ? "assignment" : "assignments")</span>
+                </li>
+            }
+        </ul>
+    }
+</section>

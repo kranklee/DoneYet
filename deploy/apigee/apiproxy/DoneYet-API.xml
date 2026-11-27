@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<APIProxy name="DoneYet-API">
+    <DisplayName>DoneYet-API</DisplayName>
+    <Description>DoneYet? REST API on ECS Fargate. Requires an API key in the x-apikey header.</Description>
+    <Policies>
+        <Policy>Verify-API-Key</Policy>
+        <Policy>Quota-Per-App</Policy>
+        <Policy>Remove-API-Key</Policy>
+    </Policies>
+    <ProxyEndpoints>
+        <ProxyEndpoint>default</ProxyEndpoint>
+    </ProxyEndpoints>
+    <TargetEndpoints>
+        <TargetEndpoint>default</TargetEndpoint>
+    </TargetEndpoints>
+</APIProxy>

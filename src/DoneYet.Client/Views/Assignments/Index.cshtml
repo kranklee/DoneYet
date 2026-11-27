@@ -1,0 +1,57 @@
+@model AssignmentListViewModel
+@{
+    ViewData["Title"] = "Assignments";
+    ViewData["Section"] = "assignments";
+    var canChange = !User.IsInRole("Instructor");
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    string Link(WorkStatus? s) => "/assignments?" + string.Join("&", new[] {
+        Model.GroupId is null ? null : $"groupId={Model.GroupId}",
+        s is null ? null : $"status={s}" }.Where(x => x is not null));
+    string? Cur(WorkStatus? s) => Model.Status == s ? "true" : null;
+}
+
+<div class="pagehead">
+    <div>
+        <h1>Assignments</h1>
+        <p class="lead">Everything your groups have to hand in, soonest first.</p>
+    </div>
+    @if (canChange)
+    {
+        <a class="button" href="/assignments/new@(Model.GroupId is null ? "" : $"?groupId={Model.GroupId}")">Add assignment</a>
+    }
+</div>
+
+<div class="filters">
+    <nav class="tabs" aria-label="Filter by status">
+        <a href="@Link(null)" aria-current="@Cur(null)">All</a>
+        <a href="@Link(WorkStatus.ToDo)" aria-current="@Cur(WorkStatus.ToDo)">Not yet</a>
+        <a href="@Link(WorkStatus.InProgress)" aria-current="@Cur(WorkStatus.InProgress)">On it</a>
+        <a href="@Link(WorkStatus.Completed)" aria-current="@Cur(WorkStatus.Completed)">Done</a>
+    </nav>
+    <form method="get" action="/assignments" style="display:flex;gap:10px;align-items:center">
+        @if (Model.Status is not null)
+        {
+            <input type="hidden" name="status" value="@Model.Status" />
+        }
+        <label for="groupId" class="visually-hidden">Group</label>
+        <select id="groupId" name="groupId" style="width:auto">
+            <option value="">All groups</option>
+            @foreach (var g in Model.Groups)
+            {
+                <option value="@g.Id" selected="@(Model.GroupId == g.Id)">@g.Name (@g.CourseCode)</option>
+            }
+        </select>
+        <button type="submit" class="button quiet">Show</button>
+    </form>
+</div>
+
+<ul class="ledger">
+    @foreach (var a in Model.Items)
+    {
+        <partial name="_AssignmentRow" model="@(new AssignmentRowModel(a, canChange, returnUrl))" />
+    }
+    @if (Model.Items.Count == 0)
+    {
+        <li class="empty">No assignments match. Try another filter, or add one for your group.</li>
+    }
+</ul>

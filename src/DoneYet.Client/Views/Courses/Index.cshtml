@@ -1,0 +1,41 @@
+@model List<CourseDto>
+@{
+    ViewData["Title"] = "Courses";
+    ViewData["Section"] = "courses";
+}
+
+<div class="pagehead">
+    <div>
+        <h1>Courses</h1>
+        <p class="lead">Shared by everyone. Groups hang off a course.</p>
+    </div>
+    <a class="button" href="/courses/new">Add course</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Code</th>
+            <th scope="col">Title</th>
+            <th scope="col" class="hide-sm">Term</th>
+            <th scope="col" class="hide-sm">Instructor</th>
+            <th scope="col" class="num">Groups</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td class="code"><a href="/courses/@c.Id">@c.Code</a></td>
+                <td>@c.Title</td>
+                <td class="hide-sm">@c.Term</td>
+                <td class="hide-sm">@(c.InstructorName ?? "Not set")</td>
+                <td class="num">@c.GroupCount</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="5">No courses yet. Add the first one.</td></tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,67 @@
+@model AssignmentForm
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit assignment" : "Add assignment";
+    ViewData["Section"] = "assignments";
+    var action = editing ? $"/assignments/{Model.Id}/edit" : "/assignments/new";
+}
+
+<p class="crumbs"><a href="@(editing ? $"/assignments/{Model.Id}" : "/assignments")">Back</a></p>
+<div class="pagehead"><h1>@ViewData["Title"]</h1></div>
+
+@if (Model.Groups.Count == 0)
+{
+    <p class="lead">You need to be in a group first. <a href="/groups/new">Start a group</a>.</p>
+}
+else
+{
+    <form method="post" action="@action" asp-antiforgery="true" class="form wide sheet">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <div class="field">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" type="text" autofocus />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Description">What has to be handed in</label>
+            <textarea asp-for="Description"></textarea>
+            <span asp-validation-for="Description" class="field-error"></span>
+        </div>
+        <div class="row2">
+            <div class="field">
+                <label asp-for="DueLocal"></label>
+                <input asp-for="DueLocal" type="datetime-local" value="@(Model.DueLocal?.ToString("yyyy-MM-dd'T'HH:mm"))" />
+                <span class="hint">@Clock.Zone.Id time</span>
+                <span asp-validation-for="DueLocal" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="GroupId"></label>
+                <select asp-for="GroupId">
+                    <option value="">Choose a group</option>
+                    @foreach (var g in Model.Groups)
+                    {
+                        <option value="@g.Id">@g.Name (@g.CourseCode)</option>
+                    }
+                </select>
+                @if (editing)
+                {
+                    <span class="hint">Moving it unassigns tasks held by people outside the new group.</span>
+                }
+                <span asp-validation-for="GroupId" class="field-error"></span>
+            </div>
+        </div>
+        <div class="field">
+            <label asp-for="Status"></label>
+            <select asp-for="Status">
+                @foreach (var s in Enum.GetValues<WorkStatus>())
+                {
+                    <option value="@s">@StatusText.Plain(s)</option>
+                }
+            </select>
+        </div>
+        <div class="actions">
+            <button type="submit" class="button">@(editing ? "Save assignment" : "Add assignment")</button>
+            <a href="@(editing ? $"/assignments/{Model.Id}" : "/assignments")">Cancel</a>
+        </div>
+    </form>
+}

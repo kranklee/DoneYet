@@ -1,0 +1,13 @@
+@model ApiException
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="problem">
+    <span class="stamp" style="color:var(--danger)">@((int)Model.Status == 0 ? "No answer" : ((int)Model.Status).ToString())</span>
+    <h1>@Model.Title</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Summary) && Model.Summary != Model.Title)
+    {
+        <p>@Model.Summary</p>
+    }
+    <p><a href="javascript:history.back()">Go back</a> or <a href="/">open Today</a>.</p>
+</div>

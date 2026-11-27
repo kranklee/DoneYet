@@ -1,0 +1,62 @@
+@model GroupForm
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit group" : "Start a group";
+    ViewData["Section"] = "groups";
+    var action = editing ? $"/groups/{Model.Id}/edit" : "/groups/new";
+}
+
+<p class="crumbs"><a href="@(editing ? $"/groups/{Model.Id}" : "/groups")">Back</a></p>
+<div class="pagehead">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        @if (!editing)
+        {
+            <p class="lead">You will own the group: you can edit it and decide who is in it.</p>
+        }
+    </div>
+</div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="form wide sheet">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="row2">
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" type="text" autofocus />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="CourseId"></label>
+            <select asp-for="CourseId">
+                <option value="">Choose a course</option>
+                @foreach (var c in Model.Courses)
+                {
+                    <option value="@c.Id">@c.Code, @c.Title (@c.Term)</option>
+                }
+            </select>
+            <span asp-validation-for="CourseId" class="field-error"></span>
+        </div>
+    </div>
+    <div class="field">
+        <label asp-for="Description">Note</label>
+        <textarea asp-for="Description" placeholder="Meeting times, links, who to ask about what"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+    @if (!editing)
+    {
+        <fieldset class="field" style="border:0;padding:0;margin:0">
+            <legend class="label" style="margin-bottom:6px">Teammates</legend>
+            <div class="checks">
+                @foreach (var p in Model.People)
+                {
+                    <label><input type="checkbox" name="MemberIds" value="@p.Id" checked="@Model.MemberIds.Contains(p.Id)" /> @p.FullName</label>
+                }
+            </div>
+            <span class="hint">You can add or remove people later.</span>
+        </fieldset>
+    }
+    <div class="actions">
+        <button type="submit" class="button">@(editing ? "Save group" : "Start group")</button>
+        <a href="@(editing ? $"/groups/{Model.Id}" : "/groups")">Cancel</a>
+    </div>
+</form>

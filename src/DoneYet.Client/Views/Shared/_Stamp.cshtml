@@ -1,0 +1,18 @@
+@model StampModel
+@{
+    var next = StatusText.Next(Model.Status);
+    var css = "stamp " + StatusText.Css(Model.Status) + (Model.Big ? " big" : "");
+}
+@if (Model.CanChange)
+{
+    <form method="post" action="/@(Model.Kind)s/@Model.Id/status" asp-antiforgery="true" class="stampform">
+        <input type="hidden" name="status" value="@next" />
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button type="submit" class="@css"
+                aria-label="Status: @StatusText.Plain(Model.Status). Mark as @StatusText.Plain(next).">@StatusText.Stamp(Model.Status)</button>
+    </form>
+}
+else
+{
+    <span class="@css" title="Status: @StatusText.Plain(Model.Status)">@StatusText.Stamp(Model.Status)</span>
+}

@@ -1,0 +1,107 @@
+@model GroupDetailsViewModel
+@{
+    var g = Model.Group;
+    ViewData["Title"] = g.Name;
+    ViewData["Section"] = "groups";
+    var here = $"/groups/{g.Id}";
+    var canChange = Model.IsMember;
+}
+
+<p class="crumbs"><a href="/groups">Groups</a></p>
+<div class="pagehead">
+    <div>
+        <h1>@g.Name</h1>
+        <p class="lead"><a href="/courses/@g.CourseId">@g.CourseCode</a>, @g.CourseTitle. Owned by @g.OwnerName.</p>
+    </div>
+    @if (Model.IsMember)
+    {
+        <a class="button" href="/assignments/new?groupId=@g.Id">Add assignment</a>
+    }
+</div>
+
+<div class="split">
+    <section aria-labelledby="a-h">
+        <h2 id="a-h" style="margin-bottom:12px">Assignments</h2>
+        <ul class="ledger">
+            @foreach (var a in Model.Assignments)
+            {
+                <partial name="_AssignmentRow" model="@(new AssignmentRowModel(a, canChange, here))" />
+            }
+            @if (Model.Assignments.Count == 0)
+            {
+                <li class="empty">Nothing to hand in yet. Add the first assignment for this group.</li>
+            }
+        </ul>
+    </section>
+
+    <aside style="display:grid;gap:var(--cell)">
+        <div class="sheet">
+            <h2>Group note</h2>
+            @if (Model.IsOwner)
+            {
+                <form method="post" action="/groups/@g.Id/note" asp-antiforgery="true" class="form" style="margin-top:10px;gap:10px">
+                    <label for="description" class="visually-hidden">Group note</label>
+                    <textarea id="description" name="description" maxlength="1000" placeholder="Meeting times, links, who to ask about what">@g.Description</textarea>
+                    <div><button type="submit" class="button quiet">Save note</button></div>
+                </form>
+            }
+            else if (string.IsNullOrWhiteSpace(g.Description))
+            {
+                <p class="note-empty" style="margin-top:8px">No note yet.</p>
+            }
+            else
+            {
+                <p class="note" style="margin-top:8px">@g.Description</p>
+            }
+        </div>
+
+        <div class="sheet">
+            <h2>Members</h2>
+            <ul class="members" style="margin-top:8px">
+                @foreach (var m in g.Members)
+                {
+                    <li>
+                        <span>@m.FullName <span class="role">@(m.UserId == g.OwnerId ? "owner" : "")</span></span>
+                        @if (Model.IsOwner && m.UserId != g.OwnerId)
+                        {
+                            <form method="post" action="/groups/@g.Id/members/@m.UserId/remove" asp-antiforgery="true" class="stampform">
+                                <button type="submit" class="textlink danger" aria-label="Remove @m.FullName">Remove</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+
+            @if (Model.IsOwner && Model.Addable.Count > 0)
+            {
+                <form method="post" action="/groups/@g.Id/members" asp-antiforgery="true" style="display:flex;gap:10px;margin-top:14px;align-items:end">
+                    <div class="field" style="flex:1">
+                        <label for="userId">Add a member</label>
+                        <select id="userId" name="userId">
+                            @foreach (var u in Model.Addable)
+                            {
+                                <option value="@u.Id">@u.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="button quiet">Add</button>
+                </form>
+            }
+
+            @if (Model.IsMember && !Model.IsOwner)
+            {
+                <form method="post" action="/groups/@g.Id/members/@User.FindFirstValue(ClaimTypes.NameIdentifier)/remove" asp-antiforgery="true" style="margin-top:14px">
+                    <button type="submit" class="textlink danger">Leave this group</button>
+                </form>
+            }
+        </div>
+
+        @if (Model.IsOwner)
+        {
+            <div class="actions">
+                <a href="/groups/@g.Id/edit">Edit group</a>
+                <partial name="_Confirm" model="@(($"/groups/{g.Id}/delete", "Delete group", $"Delete {g.Name} with its {g.AssignmentCount} assignments and all their tasks? This can't be undone.", (Dictionary<string, string>?)null))" />
+            </div>
+        }
+    </aside>
+</div>

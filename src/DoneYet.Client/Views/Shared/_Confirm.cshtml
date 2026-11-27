@@ -1,0 +1,18 @@
+@* Two-step delete. Model: (string action, string label, string question, Dictionary<string,string>? hidden) *@
+@model (string Action, string Label, string Question, Dictionary<string, string>? Hidden)
+<details class="confirm">
+    <summary>@Model.Label</summary>
+    <div class="confirm-box">
+        <p>@Model.Question</p>
+        <form method="post" action="@Model.Action" asp-antiforgery="true">
+            @if (Model.Hidden is not null)
+            {
+                foreach (var (name, value) in Model.Hidden)
+                {
+                    <input type="hidden" name="@name" value="@value" />
+                }
+            }
+            <button type="submit" class="button danger">@Model.Label</button>
+        </form>
+    </div>
+</details>

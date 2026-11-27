@@ -1,0 +1,92 @@
+@model AssignmentDetailsViewModel
+@{
+    var a = Model.Assignment;
+    ViewData["Title"] = a.Title;
+    ViewData["Section"] = "assignments";
+    var here = $"/assignments/{a.Id}";
+    var days = Clock.DaysUntil(a.DueAt);
+}
+
+<p class="crumbs"><a href="/groups/@Model.Group.Id">@Model.Group.Name</a>, @Model.Group.CourseCode</p>
+
+<div class="pagehead" id="assignment-@a.Id">
+    <div>
+        <h1>@a.Title</h1>
+        <p class="lead">
+            Due @Clock.Long(a.DueAt),
+            <span class="due @(a.Status == WorkStatus.Completed ? "" : days < 0 ? "late" : days <= 3 ? "soon" : "")" style="padding:0"><span style="padding:0 4px">@Clock.Relative(a.DueAt)</span></span>
+        </p>
+    </div>
+    <partial name="_Stamp" model="@(new StampModel("assignment", a.Id, a.Status, Model.IsMember, here, Big: true))" />
+</div>
+
+@if (!string.IsNullOrWhiteSpace(a.Description))
+{
+    <p class="note" style="margin-bottom:16px">@a.Description</p>
+}
+
+@if (Model.IsMember)
+{
+    <div class="actions">
+        <a href="/assignments/@a.Id/edit">Edit assignment</a>
+        <partial name="_Confirm" model="@(($"/assignments/{a.Id}/delete", "Delete assignment", $"Delete \"{a.Title}\" and its {a.TaskCount} tasks? This can't be undone.", new Dictionary<string, string> { ["groupId"] = a.GroupId.ToString() }))" />
+    </div>
+}
+
+<section class="section" id="tasks" aria-labelledby="tasks-h">
+    <h2 id="tasks-h">Tasks <span style="font-weight:400;color:var(--pencil)">@a.CompletedTaskCount of @a.TaskCount done</span></h2>
+
+    <ul class="checklist tasklist sheet" style="padding-block:4px">
+        @foreach (var t in Model.Tasks)
+        {
+            <li id="task-@t.Id" class="@(t.Status == WorkStatus.Completed ? "done" : "")">
+                <div class="stampcell"><partial name="_Stamp" model="@(new StampModel("task", t.Id, t.Status, Model.IsMember, here + "#tasks"))" /></div>
+                <div>
+                    <div class="title">@t.Title</div>
+                    @if (!string.IsNullOrWhiteSpace(t.Notes))
+                    {
+                        <div class="meta">@t.Notes</div>
+                    }
+                    @if (Model.IsMember)
+                    {
+                        <div class="meta"><a href="/tasks/@t.Id/edit">Edit</a></div>
+                    }
+                </div>
+                <div class="owner">
+                    <strong>@(t.AssigneeName ?? "Nobody yet")</strong>
+                    @(t.DueAt is null ? "" : Clock.Short(t.DueAt.Value))
+                </div>
+            </li>
+        }
+        @if (Model.Tasks.Count == 0)
+        {
+            <li><span></span><span>No tasks yet. Split the work below so everyone knows their part.</span></li>
+        }
+    </ul>
+
+    @if (Model.IsMember)
+    {
+        <form method="post" action="/tasks/new" asp-antiforgery="true" class="inline-form">
+            <input type="hidden" name="AssignmentId" value="@a.Id" />
+            <div class="field">
+                <label for="nt-title">New task</label>
+                <input id="nt-title" name="Title" type="text" required minlength="2" maxlength="200" placeholder="e.g. Write the PATCH endpoint" />
+            </div>
+            <div class="field">
+                <label for="nt-who">Who</label>
+                <select id="nt-who" name="AssigneeId">
+                    <option value="">Nobody yet</option>
+                    @foreach (var m in Model.Group.Members)
+                    {
+                        <option value="@m.UserId" selected="@(m.UserId == Model.NewTask.AssigneeId)">@m.FullName</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="nt-due">Due</label>
+                <input id="nt-due" name="DueLocal" type="datetime-local" />
+            </div>
+            <button type="submit" class="button">Add task</button>
+        </form>
+    }
+</section>

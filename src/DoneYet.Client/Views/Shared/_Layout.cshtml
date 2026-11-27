@@ -1,0 +1,95 @@
+@inject WireLog Wire
+@{
+    var section = ViewData["Section"] as string;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var email = User.FindFirstValue(ClaimTypes.Email) ?? "signed-out";
+    var flash = TempData["Flash"] as string;
+    var flashKind = TempData["FlashKind"] as string;
+    var stamped = TempData["Stamped"] as string;
+    string? Current(string name) => section == name ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? t + " – DoneYet?" : "DoneYet?")</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e8f0e3'/%3E%3Ctext x='16' y='25' font-family='Arial Black,sans-serif' font-size='24' text-anchor='middle' fill='%231e2b55'%3E%3F%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body data-stamped="@stamped">
+    <!-- Rough ink edge used by the stamps -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="ink">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </svg>
+
+    <a class="visually-hidden" href="#main">Skip to content</a>
+
+    <header class="masthead">
+        <div class="frame">
+            <a class="wordmark" href="/">DoneYet?</a>
+            @if (signedIn)
+            {
+                <nav class="nav" aria-label="Main">
+                    <a href="/" aria-current="@Current("today")">Today</a>
+                    <a href="/assignments" aria-current="@Current("assignments")">Assignments</a>
+                    <a href="/groups" aria-current="@Current("groups")">Groups</a>
+                    <a href="/courses" aria-current="@Current("courses")">Courses</a>
+                </nav>
+                <div class="who">
+                    <span><strong>@User.Identity!.Name</strong>@(User.IsInRole("Instructor") ? ", instructor" : "")</span>
+                    <form method="post" action="/account/logout" asp-antiforgery="true" class="stampform">
+                        <button type="submit" class="textlink">Sign out</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </header>
+
+    <main id="main" class="frame">
+        @if (!string.IsNullOrEmpty(flash))
+        {
+            <div class="flash @(flashKind == "error" ? "error" : "")" role="status">@flash</div>
+        }
+        @RenderBody()
+    </main>
+
+    @if (signedIn)
+    {
+        var calls = Wire.For(email);
+        <footer class="wire">
+            <div class="frame">
+                <details>
+                    <summary>Recent API calls from this client (@calls.Count)</summary>
+                    @if (calls.Count == 0)
+                    {
+                        <p>No calls yet.</p>
+                    }
+                    else
+                    {
+                        <table>
+                            <tbody>
+                            @foreach (var c in calls)
+                            {
+                                <tr>
+                                    <td>@Clock.Local(c.At).ToString("HH:mm:ss")</td>
+                                    <td class="verb">@c.Method</td>
+                                    <td class="path">@c.Path</td>
+                                    <td class="@(c.Status is >= 200 and < 400 ? "ok" : "bad")">@(c.Status == 0 ? "no answer" : c.Status.ToString())</td>
+                                    <td>@c.Milliseconds ms</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    }
+                </details>
+            </div>
+        </footer>
+    }
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

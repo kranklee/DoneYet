@@ -1,0 +1,50 @@
+# Demo day: the whole solution on one laptop, no AWS needed.
+#   docker compose up --build
+# Client:  http://localhost:5090   (sign in as cem@doneyet.dev / Password123!)
+# API:     http://localhost:5080/swagger
+# DB:      localhost:5432  (postgres / postgres, database "doneyet")
+#
+# Fresh data: docker compose down -v   (drops the database volume; the API re-seeds on next start)
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: doneyet
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d doneyet"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./src/DoneYet.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=doneyet;Username=postgres;Password=postgres"
+      Jwt__Key: "local-compose-key-not-for-aws-0123456789abcdefgh"
+    ports:
+      - "5080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  client:
+    build: ./src/DoneYet.Client
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Api__BaseUrl: "http://api:8080/"
+      Api__ApiKey: ""
+    ports:
+      - "5090:8080"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

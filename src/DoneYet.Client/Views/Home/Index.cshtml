@@ -1,0 +1,106 @@
+@model TodayViewModel
+@{
+    ViewData["Title"] = "Today";
+    ViewData["Section"] = "today";
+    var isInstructor = User.IsInRole("Instructor");
+    var canChange = !isInstructor;
+    var open = Model.MyOpenTasks.Count;
+    string Plural(int n, string one, string many) => n == 1 ? one : many;
+}
+
+<div class="pagehead">
+    <div>
+        <h1 class="dateline">@Clock.TodayHeading</h1>
+        <p class="lead">
+            @if (isInstructor)
+            {
+                @($"{Model.Late.Count + Model.Upcoming.Count} open {Plural(Model.Late.Count + Model.Upcoming.Count, "assignment", "assignments")} across the groups you supervise.")
+            }
+            else if (open == 0 && Model.Late.Count == 0)
+            {
+                @("Nothing assigned to you is open. Pick up a task from one of your assignments.")
+            }
+            else
+            {
+                @($"You have {open} open {Plural(open, "task", "tasks")}. ")
+                @($"{Model.DueSoon} {Plural(Model.DueSoon, "assignment is", "assignments are")} due in the next three days")
+                @(Model.Late.Count > 0 ? $", and {Model.Late.Count} {Plural(Model.Late.Count, "is", "are")} late." : ".")
+            }
+        </p>
+    </div>
+    @if (!isInstructor)
+    {
+        <a class="button" href="/assignments/new">Add assignment</a>
+    }
+</div>
+
+<div class="split">
+    <div>
+        @if (Model.Late.Count > 0)
+        {
+            <section aria-labelledby="late-h" style="margin-bottom:calc(var(--cell)*2)">
+                <h2 id="late-h" style="margin-bottom:12px">Late</h2>
+                <ul class="ledger">
+                    @foreach (var a in Model.Late)
+                    {
+                        <partial name="_AssignmentRow" model="@(new AssignmentRowModel(a, canChange, "/"))" />
+                    }
+                </ul>
+            </section>
+        }
+
+        <section aria-labelledby="next-h">
+            <h2 id="next-h" style="margin-bottom:12px">Coming up</h2>
+            <ul class="ledger">
+                @foreach (var a in Model.Upcoming)
+                {
+                    <partial name="_AssignmentRow" model="@(new AssignmentRowModel(a, canChange, "/"))" />
+                }
+                @if (Model.Upcoming.Count == 0)
+                {
+                    <li class="empty">No open assignments ahead. <a href="/assignments?status=Completed">See finished work</a>.</li>
+                }
+            </ul>
+        </section>
+    </div>
+
+    <aside class="sheet" aria-labelledby="mine-h">
+        <h2 id="mine-h">Your tasks</h2>
+        @if (isInstructor)
+        {
+            <p style="margin-top:8px;color:var(--pencil)">Tasks belong to students. Open an assignment to see who is doing what.</p>
+        }
+        else
+        {
+            <p style="margin:4px 0 8px;color:var(--pencil);font-size:var(--step--1)">Press a stamp to move a task along: not yet, on it, done.</p>
+            <ul class="checklist">
+                @foreach (var t in Model.MyOpenTasks)
+                {
+                    <li id="task-@t.Id">
+                        <div class="stampcell"><partial name="_Stamp" model="@(new StampModel("task", t.Id, t.Status, true, "/"))" /></div>
+                        <div>
+                            <div class="title">@t.Title</div>
+                            <div class="meta">
+                                <a href="/assignments/@t.AssignmentId#tasks">@t.AssignmentTitle</a>@(t.DueAt is null ? "" : $", {Clock.Relative(t.DueAt.Value)}")
+                            </div>
+                        </div>
+                    </li>
+                }
+                @foreach (var t in Model.MyDoneTasks)
+                {
+                    <li id="task-@t.Id" class="done">
+                        <div class="stampcell"><partial name="_Stamp" model="@(new StampModel("task", t.Id, t.Status, true, "/"))" /></div>
+                        <div>
+                            <div class="title">@t.Title</div>
+                            <div class="meta"><a href="/assignments/@t.AssignmentId#tasks">@t.AssignmentTitle</a></div>
+                        </div>
+                    </li>
+                }
+                @if (Model.MyOpenTasks.Count == 0 && Model.MyDoneTasks.Count == 0)
+                {
+                    <li><span></span><span>Nothing is assigned to you yet. Open an assignment and take a task.</span></li>
+                }
+            </ul>
+        }
+    </aside>
+</div>

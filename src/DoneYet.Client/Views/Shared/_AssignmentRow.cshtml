@@ -1,0 +1,37 @@
+@model AssignmentRowModel
+@{
+    var a = Model.Item;
+    var days = Clock.DaysUntil(a.DueAt);
+    var dueClass = a.Status == WorkStatus.Completed ? "" : days < 0 ? "late" : days <= 3 ? "soon" : "";
+    var unit = days switch
+    {
+        0 => "due today",
+        1 => "day left",
+        -1 => "day late",
+        < -1 => "days late",
+        _ => "days left"
+    };
+    var pct = a.TaskCount == 0 ? 0 : (int)Math.Round(100.0 * a.CompletedTaskCount / a.TaskCount);
+}
+<li id="assignment-@a.Id">
+    <div class="due @dueClass" aria-label="Due @Clock.Relative(a.DueAt)">
+        <span class="n">@Math.Abs(days)</span>
+        <span class="u">@unit</span>
+    </div>
+    <div class="what">
+        <h3><a href="/assignments/@a.Id">@a.Title</a></h3>
+        <p class="meta"><a href="/groups/@a.GroupId">@a.GroupName</a> in @a.CourseCode, due @Clock.Long(a.DueAt)</p>
+        <div class="progress">
+            @if (a.TaskCount == 0)
+            {
+                <span>No tasks yet</span>
+            }
+            else
+            {
+                <span class="bar" aria-hidden="true"><span style="width:@pct%"></span></span>
+                <span>@a.CompletedTaskCount of @a.TaskCount tasks done</span>
+            }
+        </div>
+    </div>
+    <partial name="_Stamp" model="@(new StampModel("assignment", a.Id, a.Status, Model.CanChange, Model.ReturnUrl))" />
+</li>

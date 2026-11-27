@@ -1,0 +1,47 @@
+@model CourseForm
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit course" : "Add course";
+    ViewData["Section"] = "courses";
+    var action = editing ? $"/courses/{Model.Id}/edit" : "/courses/new";
+}
+
+<p class="crumbs"><a href="@(editing ? $"/courses/{Model.Id}" : "/courses")">Back</a></p>
+<div class="pagehead"><h1>@ViewData["Title"]</h1></div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="form sheet">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="row2">
+        <div class="field">
+            <label asp-for="Code"></label>
+            <input asp-for="Code" type="text" placeholder="COMP306" autofocus />
+            <span asp-validation-for="Code" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Term"></label>
+            <input asp-for="Term" type="text" placeholder="Winter 2027" />
+            <span asp-validation-for="Term" class="field-error"></span>
+        </div>
+    </div>
+    <div class="field">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" type="text" placeholder="API Engineering" />
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="InstructorId"></label>
+        <select asp-for="InstructorId">
+            <option value="">Not set</option>
+            @foreach (var i in Model.Instructors)
+            {
+                <option value="@i.Id">@i.FullName</option>
+            }
+        </select>
+        <span class="hint">The instructor can follow every group in this course.</span>
+        <span asp-validation-for="InstructorId" class="field-error"></span>
+    </div>
+    <div class="actions">
+        <button type="submit" class="button">@(editing ? "Save course" : "Add course")</button>
+        <a href="@(editing ? $"/courses/{Model.Id}" : "/courses")">Cancel</a>
+    </div>
+</form>

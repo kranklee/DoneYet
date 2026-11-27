@@ -1,0 +1,65 @@
+@model TaskForm
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit task" : "Add task";
+    ViewData["Section"] = "assignments";
+    var action = editing ? $"/tasks/{Model.Id}/edit" : "/tasks/new";
+}
+
+<p class="crumbs"><a href="/assignments/@Model.AssignmentId#tasks">@Model.Assignment?.Title</a></p>
+<div class="pagehead"><h1>@ViewData["Title"]</h1></div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="form sheet">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="AssignmentId" />
+    <div class="field">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" type="text" autofocus />
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Notes"></label>
+        <textarea asp-for="Notes"></textarea>
+        <span asp-validation-for="Notes" class="field-error"></span>
+    </div>
+    <div class="row2">
+        <div class="field">
+            <label asp-for="AssigneeId"></label>
+            <select asp-for="AssigneeId">
+                <option value="">Nobody yet</option>
+                @foreach (var m in Model.Members)
+                {
+                    <option value="@m.UserId">@m.FullName</option>
+                }
+            </select>
+            <span asp-validation-for="AssigneeId" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="DueLocal"></label>
+            <input asp-for="DueLocal" type="datetime-local" value="@(Model.DueLocal?.ToString("yyyy-MM-dd'T'HH:mm"))" />
+            <span class="hint">Optional. Leave empty to use the assignment's date.</span>
+            <span asp-validation-for="DueLocal" class="field-error"></span>
+        </div>
+    </div>
+    <div class="field">
+        <label asp-for="Status"></label>
+        <select asp-for="Status">
+            @foreach (var s in Enum.GetValues<WorkStatus>())
+            {
+                <option value="@s">@StatusText.Plain(s)</option>
+            }
+        </select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="button">@(editing ? "Save task" : "Add task")</button>
+        <a href="/assignments/@Model.AssignmentId#tasks">Cancel</a>
+    </div>
+</form>
+
+@* Outside the edit form: HTML forms cannot be nested. *@
+@if (editing)
+{
+    <div style="margin-top:20px">
+        <partial name="_Confirm" model="@(($"/tasks/{Model.Id}/delete", "Delete task", $"Delete \"{Model.Title}\"? This can't be undone.", new Dictionary<string, string> { ["assignmentId"] = Model.AssignmentId.ToString() }))" />
+    </div>
+}

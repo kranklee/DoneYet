@@ -1,0 +1,391 @@
+/* DoneYet? client styles.
+   Concept: an engineering-pad planner. Pale green grid paper, ballpoint-navy ink,
+   highlighter marks for deadlines, and a rubber stamp that answers "done yet?".
+   The stamp is the one loud element; everything else stays quiet. */
+
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Big Shoulders Display"; src: url("../fonts/big-shoulders-display-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Big Shoulders Display"; src: url("../fonts/big-shoulders-display-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+
+:root {
+  --paper: #e8f0e3;      /* engineering pad */
+  --sheet: #f6faf3;      /* surfaces that hold forms and lists */
+  --grid: #d3e1cd;       /* grid lines */
+  --rule: #a9c0a6;       /* ruled dividers */
+  --ink: #1e2b55;        /* ballpoint navy: all text */
+  --pencil: #58647a;     /* secondary text */
+  --stamp-todo: #5e6b7e;
+  --stamp-doing: #2747c9;
+  --stamp-done: #1d7a48;
+  --marker: #ffe873;     /* highlighter: due soon */
+  --marker-late: #ff9cc9;/* highlighter: late */
+  --danger: #a3261c;
+
+  --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3125rem;
+  --step-2: 1.6875rem;
+  --step-3: 2.125rem;
+  --step-5: 3.375rem;
+  --cell: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light; }
+
+body {
+  margin: 0;
+  font-family: var(--text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--stamp-doing); outline-offset: 2px; }
+
+h1, h2, h3 { line-height: 1.15; margin: 0; font-weight: 700; }
+h1 { font-size: var(--step-3); }
+h2 { font-size: var(--step-1); }
+h3 { font-size: var(--step-0); }
+p { margin: 0; max-width: 68ch; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Page frame ---------- */
+
+.frame { width: min(1120px, 100% - 2 * var(--cell)); margin-inline: auto; }
+
+.masthead {
+  background: var(--sheet);
+  border-bottom: 2px solid var(--ink);
+}
+.masthead .frame {
+  display: flex; align-items: center; gap: calc(var(--cell) * 1.5);
+  min-height: calc(var(--cell) * 3);
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-family: var(--display); font-weight: 900; font-size: var(--step-3);
+  line-height: 1; text-decoration: none; letter-spacing: 0.01em;
+}
+
+.nav { display: flex; gap: var(--cell); flex-wrap: wrap; }
+.nav a { text-decoration: none; padding: 4px 2px; }
+.nav a[aria-current="page"] {
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%);
+}
+
+.who { margin-left: auto; display: flex; align-items: center; gap: 12px; color: var(--pencil); font-size: var(--step--1); }
+.who strong { color: var(--ink); font-size: var(--step-0); }
+
+main.frame { flex: 1; padding-block: calc(var(--cell) * 2) calc(var(--cell) * 3); }
+
+/* ---------- Flash ---------- */
+
+.flash {
+  margin-bottom: calc(var(--cell) * 1.5);
+  padding: 10px 14px;
+  background: var(--sheet);
+  border-left: 6px solid var(--stamp-done);
+  max-width: 68ch;
+}
+.flash.error { border-left-color: var(--danger); background: #fff0f6; }
+
+/* ---------- Buttons and links that act ---------- */
+
+.button {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-weight: 700;
+  padding: 8px 16px;
+  color: var(--sheet); background: var(--ink);
+  border: 2px solid var(--ink); border-radius: 3px;
+  text-decoration: none; cursor: pointer;
+}
+.button:hover { background: #2c3d75; }
+.button.quiet { background: transparent; color: var(--ink); }
+.button.quiet:hover { background: var(--sheet); }
+
+.textlink {
+  font: inherit; color: var(--ink); background: none; border: 0; padding: 0;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.textlink.danger { color: var(--danger); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+
+/* Two-step delete without a browser dialog */
+.confirm summary { list-style: none; cursor: pointer; color: var(--danger); text-decoration: underline; text-underline-offset: 3px; }
+.confirm summary::-webkit-details-marker { display: none; }
+.confirm[open] summary { margin-bottom: 8px; }
+.confirm .confirm-box { background: #fff0f6; border: 1px solid var(--marker-late); padding: 12px 14px; max-width: 46ch; }
+.confirm .confirm-box p { margin-bottom: 10px; }
+.button.danger { background: var(--danger); border-color: var(--danger); }
+
+/* ---------- Page heads ---------- */
+
+.pagehead {
+  display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between;
+  margin-bottom: calc(var(--cell) * 1.5);
+}
+.pagehead .lead { color: var(--pencil); margin-top: 6px; }
+
+.dateline {
+  font-family: var(--display); font-weight: 900; font-size: var(--step-5);
+  line-height: 0.95; letter-spacing: 0.005em;
+}
+.lead { font-size: var(--step-1); max-width: 52ch; }
+
+.crumbs { font-size: var(--step--1); color: var(--pencil); margin-bottom: 8px; }
+.crumbs a { color: var(--pencil); }
+
+.section { margin-top: calc(var(--cell) * 2); }
+.section > h2 { margin-bottom: 12px; }
+
+/* ---------- Layout ---------- */
+
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--cell) * 2); align-items: start; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  padding: var(--cell);
+}
+
+/* ---------- The ledger: assignments by due date ---------- */
+
+.ledger { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.ledger > li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 16px 20px;
+  align-items: center;
+  padding: 14px 4px 14px 0;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--sheet) 70%, transparent);
+}
+.ledger .what h3 a { text-decoration: none; }
+.ledger .what h3 a:hover { text-decoration: underline; }
+.ledger .meta { color: var(--pencil); font-size: var(--step--1); margin-top: 2px; }
+.ledger .empty { display: block; padding: 18px 0; color: var(--pencil); background: none; }
+
+.due {
+  text-align: center; line-height: 1;
+  padding: 4px 0;
+}
+.due .n {
+  display: inline-block;
+  font-family: var(--display); font-weight: 900; font-size: var(--step-5);
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+}
+.due .u { display: block; font-size: var(--step--1); color: var(--pencil); margin-top: 4px; }
+.due.soon .n { background: linear-gradient(176deg, transparent 22%, var(--marker) 22%, var(--marker) 88%, transparent 88%); }
+.due.late .n { background: linear-gradient(176deg, transparent 22%, var(--marker-late) 22%, var(--marker-late) 88%, transparent 88%); }
+
+.progress { display: flex; align-items: center; gap: 10px; font-size: var(--step--1); color: var(--pencil); margin-top: 6px; }
+.progress .bar { width: 120px; height: 8px; border: 1px solid var(--ink); background: var(--sheet); }
+.progress .bar span { display: block; height: 100%; background: var(--stamp-done); }
+
+@media (max-width: 560px) {
+  .ledger > li { grid-template-columns: 64px minmax(0, 1fr); }
+  .ledger > li > :last-child { grid-column: 2; justify-self: start; }
+  .due .n { font-size: var(--step-3); }
+}
+
+/* ---------- The stamp ---------- */
+
+.stamp {
+  --tilt: -4deg;
+  display: inline-block;
+  font-family: var(--display); font-weight: 900;
+  font-size: 1rem; line-height: 1;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  white-space: nowrap;
+  padding: 6px 10px 5px;
+  color: var(--stamp-todo);
+  background: transparent;
+  border: 3px double currentColor;
+  border-radius: 5px;
+  transform: rotate(var(--tilt));
+  filter: url(#ink);
+  opacity: 0.9;
+}
+.stamp.doing { color: var(--stamp-doing); --tilt: 3deg; }
+.stamp.done  { color: var(--stamp-done);  --tilt: -7deg; }
+.stamp.big { font-size: 1.75rem; padding: 10px 16px 8px; border-width: 5px; }
+
+button.stamp { cursor: pointer; }
+button.stamp:hover { opacity: 1; background: rgba(255, 255, 255, 0.55); }
+button.stamp:focus-visible { outline-offset: 4px; }
+
+.stamp.just-stamped { animation: thunk 360ms cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+@keyframes thunk {
+  0%   { transform: rotate(calc(var(--tilt) - 14deg)) scale(1.7); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: rotate(var(--tilt)) scale(1); opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) { .stamp.just-stamped { animation: none; } }
+
+.stampform { display: inline; margin: 0; }
+
+/* ---------- Checklist: my tasks ---------- */
+
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist > li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start;
+  padding: 12px 0; border-bottom: 1px dashed var(--rule);
+}
+.checklist > li:last-child { border-bottom: 0; }
+.checklist .title { font-weight: 700; }
+.checklist .meta { color: var(--pencil); font-size: var(--step--1); }
+.checklist .done .title { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--pencil); }
+.checklist .stampcell { padding-top: 2px; min-width: 88px; }
+
+/* Tasks inside an assignment: a wider checklist with owner and due columns */
+.tasklist > li { grid-template-columns: 100px minmax(0, 1fr) auto; align-items: center; }
+.tasklist .owner { font-size: var(--step--1); text-align: right; color: var(--pencil); }
+.tasklist .owner strong { display: block; color: var(--ink); font-weight: 400; }
+@media (max-width: 560px) {
+  .tasklist > li { grid-template-columns: 96px minmax(0, 1fr); }
+  .tasklist .owner { grid-column: 2; text-align: left; }
+}
+
+/* ---------- Groups ---------- */
+
+.roster { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.roster > li { padding: 18px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: baseline; }
+.roster h2 a { text-decoration: none; }
+.roster h2 a:hover { text-decoration: underline; }
+.roster .course { color: var(--pencil); }
+.people { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 0; list-style: none; }
+.people li {
+  font-size: var(--step--1);
+  padding: 1px 8px;
+  border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--sheet);
+}
+.people li.owner { border-color: var(--ink); }
+
+.members { list-style: none; padding: 0; margin: 0; }
+.members li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--rule); align-items: baseline; }
+.members .role { color: var(--pencil); font-size: var(--step--1); }
+
+.note { white-space: pre-line; }
+.note-empty { color: var(--pencil); font-style: italic; }
+
+/* ---------- Tables (courses) ---------- */
+
+.table { width: 100%; border-collapse: collapse; background: color-mix(in srgb, var(--sheet) 80%, transparent); }
+.table th, .table td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.table thead th { border-bottom: 2px solid var(--ink); font-size: var(--step--1); color: var(--pencil); font-weight: 400; }
+.table .code { font-weight: 700; white-space: nowrap; }
+.table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .table .hide-sm { display: none; } }
+
+/* ---------- Filters ---------- */
+
+.filters { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; margin-bottom: 16px; }
+.tabs { display: flex; gap: 18px; }
+.tabs a { text-decoration: none; padding-bottom: 2px; color: var(--pencil); }
+.tabs a[aria-current="true"] { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--ink); }
+
+/* ---------- Forms ---------- */
+
+.form { max-width: 560px; display: grid; gap: 20px; }
+.form.wide { max-width: 720px; }
+.field { display: grid; gap: 6px; }
+.field label, .field .label { font-weight: 700; }
+.field .hint { font-size: var(--step--1); color: var(--pencil); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+
+input[type="text"], input[type="email"], input[type="password"], input[type="datetime-local"], select, textarea {
+  font: inherit; color: var(--ink);
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-bottom: 2px solid var(--ink);
+  border-radius: 2px;
+}
+textarea { min-height: 7rem; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--stamp-doing); outline-offset: 0; }
+
+.field-error, .validation-summary-errors { color: var(--danger); font-size: var(--step--1); }
+.validation-summary-errors ul { margin: 0; padding-left: 18px; }
+.input-validation-error { border-bottom-color: var(--danger) !important; background: #fff6f9 !important; }
+.validation-summary-valid { display: none; }
+
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; max-height: 260px; overflow: auto; padding: 10px; border: 1px solid var(--rule); background: var(--sheet); }
+.checks label { font-weight: 400; display: flex; gap: 8px; align-items: center; }
+
+.inline-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-top: 16px; }
+@media (max-width: 760px) { .inline-form { grid-template-columns: 1fr; } }
+
+/* ---------- Sign-in page ---------- */
+
+.signin { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: calc(var(--cell) * 3); align-items: center; padding-top: var(--cell); }
+@media (max-width: 860px) { .signin { grid-template-columns: 1fr; gap: calc(var(--cell) * 2); } }
+.signin .poster { padding-bottom: 20px; }
+.signin .poster .question {
+  font-family: var(--display); font-weight: 900;
+  font-size: clamp(4.5rem, 12vw, 9rem); line-height: 0.85;
+}
+.signin .poster p { margin-top: 28px; font-size: var(--step-1); }
+.demo { margin-top: 20px; font-size: var(--step--1); color: var(--pencil); }
+.demo code { font-size: 0.95em; color: var(--ink); }
+
+/* ---------- Footer: recent API calls ---------- */
+
+.wire { border-top: 2px solid var(--ink); background: var(--sheet); font-size: var(--step--1); }
+.wire details { padding: 10px 0; }
+.wire summary { cursor: pointer; color: var(--pencil); }
+.wire table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.wire td { padding: 3px 12px 3px 0; border-bottom: 1px dotted var(--rule); white-space: nowrap; }
+.wire td.path { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: normal; word-break: break-all; }
+.wire .verb { font-weight: 700; }
+.wire .ok { color: var(--stamp-done); }
+.wire .bad { color: var(--danger); font-weight: 700; }
+
+/* ---------- Problem page ---------- */
+.problem { max-width: 60ch; }
+.problem .stamp { margin-bottom: 20px; }
+.problem p { margin-top: 12px; }
+
+.visually-hidden:focus { position: static; width: auto; height: auto; clip: auto; padding: 8px 12px; background: var(--marker); display: inline-block; }
+
+/* Task list sits on a sheet: keep the sheet's side padding (the .checklist reset above removes it). */
+.checklist.tasklist.sheet { padding: 4px var(--cell); }
+
+/* Sign-in poster: the stamp lands on the question it answers. */
+.signin .poster .question { position: relative; display: inline-block; }
+.signin .poster .question .stamp { position: absolute; left: 100%; margin-left: 0.4em; bottom: 0.5em; }
+
+@media (max-width: 640px) {
+  .masthead .frame { gap: 6px 18px; padding-block: 10px; }
+  .wordmark { font-size: var(--step-2); }
+  .nav { order: 3; width: 100%; gap: 18px; }
+  .who { margin-left: auto; }
+  .dateline { font-size: var(--step-3); }
+  .signin .poster .question .stamp { left: auto; right: -1em; bottom: -0.6em; }
+}
